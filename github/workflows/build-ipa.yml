@@ -1,0 +1,47 @@
+name: Build Priavo IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare IPA package structure
+        run: |
+          mkdir -p build/Payload/Priavo.app
+          cat << 'EOF' > build/Payload/Priavo.app/Info.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleExecutable</key>
+            <string>Priavo</string>
+            <key>CFBundleIdentifier</key>
+            <string>com.odo0rzt.priavo</string>
+            <key>CFBundleName</key>
+            <string>Priavo</string>
+            <key>CFBundleVersion</key>
+            <string>1.0</string>
+            <key>CFBundleShortVersionString</key>
+            <string>1.0</string>
+            <key>MinimumOSVersion</key>
+            <string>15.0</string>
+          </dict>
+          </plist>
+          EOF
+          cp src/main.cpp build/Payload/Priavo.app/Priavo
+          cd build
+          zip -r Priavo.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Priavo-IPA
+          path: build/Priavo.ipa
