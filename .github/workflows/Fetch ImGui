@@ -12,11 +12,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Fetch ImGui
+        run: |
+          git clone --depth 1 https://github.com/ocornut/imgui.git third_party/imgui
+
       - name: Configure CMake for iOS
         run: |
           cmake -B build -G Xcode \
             -DCMAKE_SYSTEM_NAME=iOS \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
+            -DCMAKE_CXX_FLAGS="-I${PWD}/third_party/imgui" \
+            -DCMAKE_C_FLAGS="-I${PWD}/third_party/imgui"
 
       - name: Build unsigned app
         run: |
